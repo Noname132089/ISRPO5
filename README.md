@@ -1,5 +1,7 @@
 # Наложение водяного знака на BMP
 
+[![Сборка и тесты](https://github.com/Noname132089/ISRPO5/actions/workflows/ci.yml/badge.svg?branch=main&event=push)](https://github.com/Noname132089/ISRPO5/actions/workflows/ci.yml)
+
 Консольная программа на C++17 принимает исходное изображение и водяной знак. Оба файла должны быть несжатыми 24-битными BMP с заголовком `BITMAPINFOHEADER` и одинаковыми размерами. Программа сохраняет результат в отдельный BMP.
 
 ## Сборка и запуск
@@ -22,10 +24,20 @@ cmake --build build
 
 ## Примеры и тесты
 
-В папке `examples` лежат [исходное изображение](examples/original.bmp), [водяной знак](examples/watermark.bmp) и [ожидаемый результат](examples/expected.bmp). У изображений размер 3 × 2 пикселя. В файле результата каждый цветовой канал равен среднему значению соответствующих каналов двух входных изображений. Пример лучше смотреть с увеличением из-за его размера.
+| Пример | Исходник | Водяной знак | Ожидаемый результат |
+| --- | --- | --- | --- |
+| Цветные пиксели, 3 × 2 | [original.bmp](examples/original.bmp) | [watermark.bmp](examples/watermark.bmp) | [expected.bmp](examples/expected.bmp) |
+| Пейзаж с надписью DEMO, 192 × 112 | [original.bmp](examples/landscape/original.bmp) | [watermark.bmp](examples/landscape/watermark.bmp) | [expected.bmp](examples/landscape/expected.bmp) |
+
+В примере с пейзажем надпись появляется в правом нижнем углу. Вне надписи и её подложки пиксели совпадают с исходником, потому что в обоих входных файлах там одинаковые цвета.
+
+```bash
+python3 examples/make_landscape.py examples/landscape
+./build/watermark examples/landscape/original.bmp examples/landscape/watermark.bmp result.bmp
+```
 
 ```bash
 ctest --test-dir build --output-on-failure
 ```
 
-Тесты сравнивают результат с `expected.bmp` и проверяют повторное чтение результата, обратный порядок строк, смещение пикселей, строки без выравнивания, несовпадающие размеры и ошибки формата или путей. GitHub Actions собирает проект и запускает эти тесты на `ubuntu-latest` при `push` в `main` и при pull request в `main`.
+Тесты сравнивают оба примера с их `expected.bmp` и проверяют повторное чтение результата, обратный порядок строк, смещение пикселей, строки без выравнивания, несовпадающие размеры и ошибки формата или путей. GitHub Actions собирает проект и запускает эти тесты на `ubuntu-latest` и `windows-latest` при `push` в `main` и при pull request в `main`.

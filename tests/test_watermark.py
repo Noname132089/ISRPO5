@@ -37,6 +37,17 @@ class WatermarkTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(second_output.read_bytes(), self.expected)
 
+    def test_landscape_example_matches_expected_bmp(self):
+        landscape = EXAMPLES / "landscape"
+        if not landscape.exists():
+            landscape = self.directory / "landscape"
+            subprocess.run([sys.executable, EXAMPLES / "make_landscape.py", landscape], check=True)
+        result = self.run_program(
+            landscape / "original.bmp", landscape / "watermark.bmp", self.output
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self.output.read_bytes(), (landscape / "expected.bmp").read_bytes())
+
     def test_top_down_rows_and_pixel_offset(self):
         mark = self.mark.read_bytes()
         data = bytearray(mark[:54] + b"extra" + mark[66:78] + mark[54:66])
